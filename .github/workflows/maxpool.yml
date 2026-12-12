@@ -1,0 +1,20 @@
+name: Max pooling
+on: [pull_request, push]
+permissions:
+  contents: read
+jobs:
+  maxpool:
+    strategy:
+      matrix:
+        runner: [ubuntu-24.04-arm, ubuntu-24.04]
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          flags="-std=c++11 -O2 -fopenmp -fsanitize=address,undefined -fno-sanitize-recover=all -Isrc"
+          c++ $flags src/unit_test_maxpool.cpp -o /tmp/example
+          /tmp/example
+          c++ $flags tests/maxpool.cpp -o /tmp/check
+          /tmp/check
+          c++ $flags -DMAXPOOL_FORCE_SCALAR tests/maxpool.cpp -o /tmp/check-scalar
+          /tmp/check-scalar

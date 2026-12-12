@@ -1,15 +1,6 @@
-#include <iostream>
-#include <stdio.h>
-// #define CATCH_CONFIG_MAIN
-// #include <catch.h>
-#include "opencv2/opencv.hpp"
-#include <math.h>
+#include <chrono>
+#include <cstdio>
 #include <maxpool2x2s2.h>
-using namespace std;
-using namespace cv;
-
-
-
 
 float a[200]= {-0.3670,  0.6706, -0.4710, -0.4232,  0.0396, -0.3670,  0.6706, -0.4710, -0.4232,  0.0396,
            1.1935,  1.2700, -0.4183, -0.2690, -1.1960, 1.1935,  1.2700, -0.4183, -0.2690, -1.1960,
@@ -30,48 +21,21 @@ float a[200]= {-0.3670,  0.6706, -0.4710, -0.4232,  0.0396, -0.3670,  0.6706, -0
           -0.4628, -0.1945, -0.1130, -0.1061,  6.6973, -0.4628, -0.1945, -0.1130, -0.1061,  6.6973};
 
 
-int main(){
-    const int inw = 10;
-    const int inh = 5;
-    const int inch = 3;
-    const int outw = 5;
-    const int outh = 2;
-    const int outch = inch;
-
-
-    //5x5x3
-    float *src = new float[inw * inh * inch];
-
-    float *dest = new float[outw * outh * outch];
-
-    //赋值
-    for(int i = 0; i < inh * inw * inch; i++){
-        src[i] = a[i];
-    }
-
-
-    int64 st = cvGetTickCount();
-
-    pooling(src, inw, inh, inch, dest, 0);
-    
-
-    double duration = (cv::getTickCount() - st) / cv::getTickFrequency() * 1000;
-
-    printf("Time: %.5f\n", duration);
-
-
-    for(int i = 0; i < outch; i++){
-        for(int j = 0; j < outh; j++){
-            for(int k = 0; k < outw; k++){
-                printf("%.5f ", dest[i*outh*outw + j*outw + k]);
-            }
-            printf("\n");
+int main() {
+    const int inw = 10, inh = 5, channels = 3;
+    const int outw = inw / 2, outh = inh / 2;
+    float buffer[outw * outh * channels];
+    float *dest = buffer;
+    const auto start = std::chrono::steady_clock::now();
+    pooling(a, inw, inh, channels, dest, 0);
+    const auto elapsed = std::chrono::steady_clock::now() - start;
+    std::printf("Time: %.5f ms\n", std::chrono::duration<double, std::milli>(elapsed).count());
+    for (int c = 0; c < channels; ++c) {
+        for (int j = 0; j < outh; ++j) {
+            for (int k = 0; k < outw; ++k)
+                std::printf("%.5f ", dest[(c * outh + j) * outw + k]);
+            std::printf("\n");
         }
-        printf("\n");
+        std::printf("\n");
     }
-
-    printf("\n");
-    free(src);
-
-    return 0;
 }
